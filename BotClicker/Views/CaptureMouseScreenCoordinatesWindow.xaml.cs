@@ -35,23 +35,23 @@ namespace BotClicker.Views
             Screen[] screens = Screen.AllScreens;
             Log.Debug("Total number of screens detected={Screens}", screens.Length);
 
+            int minX = int.MaxValue, minY = int.MaxValue;
+            int maxX = int.MinValue, maxY = int.MinValue;
+
             foreach (Screen screen in screens)
             {
                 Log.Debug(screen.ToString());
 
-                if (screen.Bounds.X < Left)
-                {
-                    Left = screen.Bounds.X;
-                }
-
-                if (screen.Bounds.Y < Top)
-                {
-                    Top = screen.Bounds.Y;
-                }
-
-                Width += screen.Bounds.Width;
-                Height += screen.Bounds.Height;
+                if (screen.Bounds.X < minX) minX = screen.Bounds.X;
+                if (screen.Bounds.Y < minY) minY = screen.Bounds.Y;
+                if (screen.Bounds.Right > maxX) maxX = screen.Bounds.Right;
+                if (screen.Bounds.Bottom > maxY) maxY = screen.Bounds.Bottom;
             }
+
+            Left = minX;
+            Top = minY;
+            Width = maxX - minX;
+            Height = maxY - minY;
 
             Log.Debug("Set window size: width={Width:F0}, height={Height:F0}. Window position: left={Left}, top={Top}", Width, Height, Left, Top);
         }

@@ -32,5 +32,12 @@ namespace BotClicker.Models
         /// clicking pattern more human-like.
         /// </summary>
         public int JitterPercent { get; set; }
+
+        /// <summary>
+        /// Path to a reference (template) image used when <see cref="SelectedLocationMode"/>
+        /// is <see cref="BotClicker.Enums.LocationMode.AutoDetect"/>. The app will search
+        /// the screen for this image and click its centre automatically.
+        /// </summary>
+        public string TemplateImagePath { get; set; }
     }
 }

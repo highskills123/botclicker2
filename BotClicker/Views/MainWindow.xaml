@@ -4,7 +4,7 @@
         xmlns:commands="clr-namespace:BotClicker.Commands"
         xmlns:enums="clr-namespace:BotClicker.Enums"
         ResizeMode="CanMinimize"
-        Height="380" Width="470">
+        Height="420" Width="470">
     <Window.Resources>
         <ResourceDictionary Source="../Resources/MainWindowResources.xaml"/>
     </Window.Resources>
@@ -26,6 +26,8 @@
                         Executed="AboutCommand_Execute"/>
         <CommandBinding Command="commands:MainWindowCommands.CaptureMouseScreenCoordinates"
                         Executed="CaptureMouseScreenCoordinatesCommand_Execute"/>
+        <CommandBinding Command="commands:MainWindowCommands.BrowseTemplateImage"
+                        Executed="BrowseTemplateImageCommand_Execute"/>
     </Window.CommandBindings>
 
     <Grid Name="mainWindowGrid">
@@ -83,16 +85,24 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBox Grid.Column="0" Width="45"
-                             Text="{Binding AutoClickerSettings.Hours, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                             Text="{Binding AutoClickerSettings.Hours, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, ValidatesOnExceptions=True}"
+                             PreviewTextInput="NumericOnly_PreviewTextInput"
+                             Style="{StaticResource ValidatedTextBoxStyle}"/>
                     <TextBlock Grid.Column="1" Margin="5, 0, 5, 5" Text="hours"/>
                     <TextBox Grid.Column="2" Width="45"
-                             Text="{Binding AutoClickerSettings.Minutes, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                             Text="{Binding AutoClickerSettings.Minutes, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, ValidatesOnExceptions=True}"
+                             PreviewTextInput="NumericOnly_PreviewTextInput"
+                             Style="{StaticResource ValidatedTextBoxStyle}"/>
                     <TextBlock Grid.Column="3" Margin="5, 0, 5, 5" Text="minutes"/>
                     <TextBox Grid.Column="4" Width="45"
-                             Text="{Binding AutoClickerSettings.Seconds, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                             Text="{Binding AutoClickerSettings.Seconds, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, ValidatesOnExceptions=True}"
+                             PreviewTextInput="NumericOnly_PreviewTextInput"
+                             Style="{StaticResource ValidatedTextBoxStyle}"/>
                     <TextBlock Grid.Column="5" Margin="5, 0, 5, 5" Text="seconds"/>
                     <TextBox Grid.Column="6" Width="45"
-                             Text="{Binding AutoClickerSettings.Milliseconds, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                             Text="{Binding AutoClickerSettings.Milliseconds, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, ValidatesOnExceptions=True}"
+                             PreviewTextInput="NumericOnly_PreviewTextInput"
+                             Style="{StaticResource ValidatedTextBoxStyle}"/>
                     <TextBlock Grid.Column="7" Margin="5, 0, 5, 5" Text="milliseconds"/>
                 </Grid>
             </GroupBox>
@@ -124,7 +134,9 @@
                             <TextBox Width="50" Margin="5, 0, 0, 0"
                                      Text="{Binding AutoClickerSettings.SelectedTimesToRepeat,
                                                     UpdateSourceTrigger=PropertyChanged,
-                                                    Mode=TwoWay}"/>
+                                                    Mode=TwoWay, ValidatesOnExceptions=True}"
+                                     PreviewTextInput="NumericOnly_PreviewTextInput"
+                                     Style="{StaticResource ValidatedTextBoxStyle}"/>
                             <TextBlock Text="Times" Margin="5, 0, 0, 0" />
                         </StackPanel>
                     </RadioButton>
@@ -133,27 +145,17 @@
 
             <GroupBox Name="clickPositionGroupBox"
                       Header="Click Position" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2">
-                <Grid Name="clickPositionInnerGrid"
-                      HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,5,0,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
+                <StackPanel Margin="0,5,0,0">
                     <RadioButton GroupName="SelectedLocationMode"
                                  Name="RadioButtonSelectedLocationMode_CurrentLocation"
-                                 Grid.Row="0" Grid.Column="0" Margin="0, 0, 0, 5"
+                                 Margin="0, 0, 0, 5"
                                  Content="Current Cursor Position"
                                  IsChecked="{Binding AutoClickerSettings.SelectedLocationMode,
                                             Converter={StaticResource EnumToBooleanConverter},
                                             ConverterParameter={x:Static enums:LocationMode.CurrentLocation}}"/>
                     <RadioButton GroupName="SelectedLocationMode"
                                  Name="RadioButtonSelectedLocationMode_PickedLocation"
-                                 Grid.Row="1" Grid.ColumnSpan="2" Margin="0, 0, 0, 5"
+                                 Margin="0, 0, 0, 5"
                                  IsChecked="{Binding AutoClickerSettings.SelectedLocationMode,
                                             Converter={StaticResource EnumToBooleanConverter},
                                             ConverterParameter={x:Static enums:LocationMode.PickedLocation}}">
@@ -161,11 +163,15 @@
                             <TextBlock Text="X" Margin="5, 0, 0, 0"/>
                             <TextBox Width="50" Margin="5, 0, 0, 5"
                                      Name="TextBoxPickedXValue"
-                                     Text="{Binding AutoClickerSettings.PickedXValue, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                                     Text="{Binding AutoClickerSettings.PickedXValue, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, ValidatesOnExceptions=True}"
+                                     PreviewTextInput="SignedNumericOnly_PreviewTextInput"
+                                     Style="{StaticResource ValidatedTextBoxStyle}"/>
                             <TextBlock Text="Y" Margin="5, 0, 0, 0"/>
                             <TextBox Width="50" Margin="5, 0, 0, 5"
                                      Name="TextBoxPickedYValue"
-                                     Text="{Binding AutoClickerSettings.PickedYValue, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                                     Text="{Binding AutoClickerSettings.PickedYValue, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, ValidatesOnExceptions=True}"
+                                     PreviewTextInput="SignedNumericOnly_PreviewTextInput"
+                                     Style="{StaticResource ValidatedTextBoxStyle}"/>
                             <Button Name="CaptureMouseScreenCoordinatesButton"
                                     Margin="5, 0, 0, 0" Width="20" Height="20"
                                     ToolTip="Use the mouse to capture coordinates on the screen where you want to click."
@@ -174,7 +180,28 @@
                             </Button>
                         </StackPanel>
                     </RadioButton>
-                </Grid>
+                    <RadioButton GroupName="SelectedLocationMode"
+                                 Name="RadioButtonSelectedLocationMode_AutoDetect"
+                                 Margin="0, 0, 0, 5"
+                                 IsChecked="{Binding AutoClickerSettings.SelectedLocationMode,
+                                            Converter={StaticResource EnumToBooleanConverter},
+                                            ConverterParameter={x:Static enums:LocationMode.AutoDetect}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Auto-Detect:" Margin="5,0,5,0" VerticalAlignment="Center"
+                                       ToolTip="The app will search the screen for the selected template image and click it automatically."/>
+                            <TextBox Name="TextBoxTemplatePath"
+                                     MinWidth="80" MaxWidth="160" Margin="0,0,0,5"
+                                     IsReadOnly="True"
+                                     Text="{Binding AutoClickerSettings.TemplateImagePath, Mode=OneWay}"
+                                     ToolTip="{Binding AutoClickerSettings.TemplateImagePath}"
+                                     VerticalAlignment="Center"/>
+                            <Button Margin="5,0,0,0" Padding="3,1"
+                                    Content="Browse…"
+                                    ToolTip="Select a reference screenshot of the element you want to click."
+                                    Command="commands:MainWindowCommands.BrowseTemplateImage"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
             </GroupBox>
 
             <!-- Click Options -->
@@ -215,7 +242,9 @@
                                VerticalAlignment="Center"
                                ToolTip="Randomly vary each click interval by ±this percentage (0 = disabled, max 50). Makes clicking more human-like."/>
                     <TextBox Grid.Column="1" Width="55"
-                             Text="{Binding AutoClickerSettings.JitterPercent, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                             Text="{Binding AutoClickerSettings.JitterPercent, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, ValidatesOnExceptions=True}"
+                             PreviewTextInput="NumericOnly_PreviewTextInput"
+                             Style="{StaticResource ValidatedTextBoxStyle}"
                              ToolTip="Randomly vary each click interval by ±this percentage (0 = disabled, max 50). Makes clicking more human-like."/>
                     <TextBlock Grid.Column="2" Text=" " Margin="15, 0, 0, 0"/>
                     <TextBlock Grid.Column="3" Text="Clicks:" Margin="0, 0, 5, 0"

@@ -22,7 +22,8 @@ namespace BotClicker.Enums
     public enum LocationMode
     {
         CurrentLocation = 0,
-        PickedLocation = 1
+        PickedLocation = 1,
+        AutoDetect = 2
     }
 
     public enum Operation

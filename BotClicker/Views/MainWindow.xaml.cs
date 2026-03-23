@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Timers;
 using System.Windows;
 using System.Windows.Input;
@@ -12,6 +13,7 @@ using System.Windows.Media.Imaging;
 using BotClicker.Enums;
 using BotClicker.Models;
 using BotClicker.Utils;
+using Microsoft.Win32;
 using Serilog;
 using CheckBox = System.Windows.Controls.CheckBox;
 using MouseAction = BotClicker.Enums.MouseAction;
@@ -263,6 +265,25 @@ namespace BotClicker.Views
             RadioButtonSelectedLocationMode_PickedLocation.IsChecked = true;
         }
 
+        private void BrowseTemplateImageCommand_Execute(object sender, ExecutedRoutedEventArgs e)
+        {
+            OpenFileDialog dialog = new OpenFileDialog
+            {
+                Title = "Select template image",
+                Filter = "Image files (*.png;*.bmp;*.jpg;*.jpeg)|*.png;*.bmp;*.jpg;*.jpeg|All files (*.*)|*.*",
+                CheckFileExists = true
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                AutoClickerSettings.TemplateImagePath = dialog.FileName;
+                TextBoxTemplatePath.Text = dialog.FileName;
+                RadioButtonSelectedLocationMode_AutoDetect.IsChecked = true;
+                Log.Information("Template image selected: {Path}", dialog.FileName);
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
         #endregion Commands
 
         #region Helper Methods
@@ -300,7 +321,15 @@ namespace BotClicker.Views
 
         private bool CanStartOperation()
         {
-            return !clickTimer.Enabled && IsRepeatModeValid() && IsIntervalValid();
+            return !clickTimer.Enabled && IsRepeatModeValid() && IsIntervalValid() && IsLocationModeValid();
+        }
+
+        private bool IsLocationModeValid()
+        {
+            if (AutoClickerSettings.SelectedLocationMode == LocationMode.AutoDetect)
+                return !string.IsNullOrEmpty(AutoClickerSettings.TemplateImagePath)
+                    && System.IO.File.Exists(AutoClickerSettings.TemplateImagePath);
+            return true;
         }
 
         private int GetTimesToRepeat()
@@ -310,8 +339,25 @@ namespace BotClicker.Views
 
         private Point GetSelectedPosition()
         {
-            return AutoClickerSettings.SelectedLocationMode == LocationMode.CurrentLocation ?
-                MouseCursor.Position : new Point(AutoClickerSettings.PickedXValue, AutoClickerSettings.PickedYValue);
+            switch (AutoClickerSettings.SelectedLocationMode)
+            {
+                case LocationMode.PickedLocation:
+                    return new Point(AutoClickerSettings.PickedXValue, AutoClickerSettings.PickedYValue);
+
+                case LocationMode.AutoDetect:
+                    Point? found = ScreenSearchUtils.FindOnScreen(AutoClickerSettings.TemplateImagePath);
+                    if (found.HasValue)
+                    {
+                        Log.Information("AutoDetect: found template at ({X},{Y})", found.Value.X, found.Value.Y);
+                        return found.Value;
+                    }
+                    Log.Warning("AutoDetect: template image not found on screen — skipping click");
+                    // Return an off-screen sentinel that the caller can detect.
+                    return new Point(int.MinValue, int.MinValue);
+
+                default: // LocationMode.CurrentLocation
+                    return MouseCursor.Position;
+            }
         }
 
         private int GetSelectedXPosition()
@@ -445,6 +491,10 @@ namespace BotClicker.Views
 
         private void PerformMouseClick(int mouseDownAction, int mouseUpAction, int xPos, int yPos)
         {
+            // Sentinel value: AutoDetect mode could not find the template on screen.
+            if (xPos == int.MinValue && yPos == int.MinValue)
+                return;
+
             for (int i = 0; i < GetNumberOfMouseActions(); ++i)
             {
                 if (!Win32ApiUtils.SetCursorPosition(xPos, yPos))
@@ -566,6 +616,39 @@ namespace BotClicker.Views
         {
             ClickCount = 0;
             Log.Information("Click counter reset to zero");
+        }
+
+        // ----- Input validation handlers -----
+
+        private static readonly Regex _digitsOnly = new Regex(@"^\d+$", RegexOptions.Compiled);
+        private static readonly Regex _signedDigits = new Regex(@"^-?\d*$", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Allows only non-negative integer characters (digits). Rejects everything else
+        /// and shows a red border on the TextBox via the ValidatedTextBoxStyle.
+        /// </summary>
+        private void NumericOnly_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            e.Handled = !_digitsOnly.IsMatch(e.Text);
+        }
+
+        /// <summary>
+        /// Allows an optional leading minus sign followed by digits (for coordinate fields
+        /// that may have negative values on multi-monitor setups).
+        /// </summary>
+        private void SignedNumericOnly_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            System.Windows.Controls.TextBox tb = sender as System.Windows.Controls.TextBox;
+            if (tb == null)
+            {
+                e.Handled = !_signedDigits.IsMatch(e.Text);
+                return;
+            }
+
+            string proposed = tb.Text.Substring(0, tb.SelectionStart)
+                + e.Text
+                + tb.Text.Substring(tb.SelectionStart + tb.SelectionLength);
+            e.Handled = !_signedDigits.IsMatch(proposed);
         }
 
         #endregion Event Handlers
