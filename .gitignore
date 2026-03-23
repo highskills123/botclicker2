@@ -1,0 +1,18 @@
+# Visual Studio / .NET build artifacts
+BotClicker/bin/
+BotClicker/obj/
+*.user
+*.suo
+.vs/
+
+# Rider
+.idea/
+
+# Logs and settings generated at runtime
+*.log
+BotClicker_Logs.txt
+BotClicker_Settings.json
+
+# OS
+.DS_Store
+Thumbs.db
