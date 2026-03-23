@@ -4,6 +4,19 @@
                     xmlns:system="clr-namespace:System;assembly=mscorlib">
     <enums:EnumToBooleanConverter x:Key="EnumToBooleanConverter" />
 
+    <!-- TextBox style that shows a red border when the binding has a validation error -->
+    <Style x:Key="ValidatedTextBoxStyle" TargetType="TextBox">
+        <Style.Triggers>
+            <Trigger Property="Validation.HasError" Value="True">
+                <Setter Property="BorderBrush" Value="Red"/>
+                <Setter Property="BorderThickness" Value="2"/>
+                <Setter Property="ToolTip"
+                        Value="{Binding RelativeSource={RelativeSource Self},
+                                        Path=(Validation.Errors)[0].ErrorContent}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <ObjectDataProvider x:Key="mouseButtonValues"
                         MethodName="GetValues"
                         ObjectType="{x:Type system:Enum}">

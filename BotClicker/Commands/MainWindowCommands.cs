@@ -28,5 +28,8 @@ namespace BotClicker.Commands
 
         public static readonly RoutedUICommand CaptureMouseScreenCoordinates =
             AssemblyUtils.CreateCommand(typeof(MainWindowCommands), nameof(CaptureMouseScreenCoordinates));
+
+        public static readonly RoutedUICommand BrowseTemplateImage =
+            AssemblyUtils.CreateCommand(typeof(MainWindowCommands), nameof(BrowseTemplateImage));
     }
 }

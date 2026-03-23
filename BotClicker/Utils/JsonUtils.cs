@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Text.Json;
 using Serilog;
@@ -29,6 +30,11 @@ namespace BotClicker.Utils
                 Log.Error("Failed parsing object of type {Type}", typeof(T));
                 throw;
             }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Log.Error(ex, "Failed reading file {FilePath}", filePath);
+                throw;
+            }
         }
 
         public static void WriteJson<T>(string filePath, T data)
@@ -37,11 +43,19 @@ namespace BotClicker.Utils
             {
                 WriteIndented = true
             };
-            string jsonString = JsonSerializer.Serialize(data, options);
-            using (StreamWriter streamWriter = File.CreateText(filePath))
+            try
             {
-                streamWriter.Write(jsonString);
-                Log.Debug("Write to file {FilePath} successfully", filePath);
+                string jsonString = JsonSerializer.Serialize(data, options);
+                using (StreamWriter streamWriter = File.CreateText(filePath))
+                {
+                    streamWriter.Write(jsonString);
+                    Log.Debug("Write to file {FilePath} successfully", filePath);
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Log.Error(ex, "Failed writing file {FilePath}", filePath);
+                throw;
             }
         }
     }

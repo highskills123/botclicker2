@@ -15,6 +15,7 @@
     <Copyright>Copyright © 2025</Copyright>
     <PackageProjectUrl>https://github.com/highskills123/botclicker2</PackageProjectUrl>
     <RepositoryUrl>https://github.com/highskills123/botclicker2</RepositoryUrl>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <None Update="Resources\keyMappings.json">
